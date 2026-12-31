@@ -1,0 +1,5 @@
+services:
+  worker:
+    gpus: all
+    volumes:
+      - ${NAS_MODEL_DIR:?set NAS_MODEL_DIR}:/models:ro

@@ -1,0 +1,16 @@
+services:
+  worker:
+    build:
+      context: .
+      args:
+        VISION: ${NAS_BUILD_VISION:-0}
+    env_file: .env
+    environment:
+      NAS_COMPUTE_CACHE: /cache
+      NVIDIA_DRIVER_CAPABILITIES: compute,video,utility
+    volumes:
+      - worker-cache:/cache
+    restart: unless-stopped
+    stop_grace_period: 3m
+volumes:
+  worker-cache:
