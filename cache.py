@@ -1,10 +1,14 @@
 """Bounded cache for source files and reusable analysis stages."""
 
-import fcntl
 import os
 import shutil
 from contextlib import contextmanager
 from pathlib import Path
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
 
 
 class CacheFull(RuntimeError):
@@ -25,8 +29,12 @@ class Cache:
     @contextmanager
     def exclusive(self):
         self.root.mkdir(parents=True, exist_ok=True)
-        with (self.root / ".worker.lock").open("a") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with (self.root / ".worker.lock").open("a+b") as lock:
+            if os.name == "nt":
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             yield
 
     def allocate(self, digest, source_size, workspace_reserve):

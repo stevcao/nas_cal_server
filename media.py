@@ -27,7 +27,8 @@ class UnsupportedMedia(ValueError):
 
 def command(args, timeout=180):
     try:
-        return subprocess.run(args, capture_output=True, text=True, check=True, timeout=timeout)
+        return subprocess.run(args, capture_output=True, text=True, check=True, timeout=timeout,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except subprocess.CalledProcessError as exc:
         raise UnsupportedMedia(exc.stderr.strip()[-1100:] or "Media tool failed") from exc
 
