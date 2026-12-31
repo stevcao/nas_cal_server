@@ -25,6 +25,7 @@ from cache import Cache, CacheFull
 from media import prepare, probe
 from similarity import compare
 from transfer import CHUNK, NasClient
+from worker_setup import check_nas
 
 
 class SimilarityTest(unittest.TestCase):
@@ -210,3 +211,8 @@ class IntegrationTest(unittest.TestCase):
                 proxy_path = self.directory / "store" / "artifacts" / proxy_job / proxy["sha256"]
                 self.assertEqual(probe(proxy_path)["codec"], "h264")
                 self.assertEqual(probe(proxy_path)["duration_ms"], result["metadata"]["duration_ms"])
+
+    def test_installer_checks_token_without_claiming_work(self):
+        check_nas(self.url, "integration-test")
+        with self.assertRaisesRegex(ValueError, "rejected"):
+            check_nas(self.url, "invalid-token")

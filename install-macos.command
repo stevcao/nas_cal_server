@@ -14,7 +14,7 @@ python_path() {
     return 1
 }
 
-for prefix in /opt/homebrew/bin /usr/local/bin; do
+for prefix in /usr/local/bin /opt/homebrew/bin; do
     if [[ -x "$prefix/brew" ]]; then
         export PATH="$prefix:$PATH"
     fi

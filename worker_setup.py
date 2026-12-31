@@ -1,12 +1,12 @@
 """Install and manage the native NAS worker for the current desktop user."""
 
 import argparse
-import csv
 import getpass
 import json
 import logging
 import os
 import plistlib
+import re
 import shutil
 import subprocess
 import sys
@@ -155,8 +155,11 @@ class Startup:
     def register(self):
         script = REPO / "worker_setup.py"
         if WINDOWS:
-            identity = subprocess.check_output(["whoami.exe", "/user", "/fo", "CSV", "/nh"], text=True)
-            sid = next(csv.reader(identity.strip().splitlines()))[1]
+            identity = subprocess.check_output(["whoami.exe", "/user", "/fo", "CSV", "/nh"])
+            match = re.search(rb'"(S-\d+(?:-\d+)+)"', identity)
+            if not match:
+                raise ValueError("Could not read the Windows user SID.")
+            sid = match[1].decode("ascii")
             task_file = self.state / "task.xml"
             atomic_write(task_file, scheduled_task_xml(environment_python(self.state, hidden=True), script, sid))
             if self.status(quiet=True) == 0:
@@ -205,11 +208,14 @@ def install(args, state):
         token = getpass.getpass("NAS worker token: ").strip()
     if not token or not token.isascii() or any(character.isspace() for character in token):
         raise ValueError("The NAS worker token must be nonempty ASCII without whitespace.")
-    cache = Path(args.cache_dir or previous.get("NAS_COMPUTE_CACHE") or state / "cache").expanduser().resolve()
-    cache_gib = args.cache_gib if args.cache_gib is not None else int(previous.get("NAS_CACHE_GIB", "64"))
+    cache = Path(args.cache_dir or os.getenv("NAS_COMPUTE_CACHE") or previous.get("NAS_COMPUTE_CACHE")
+                 or state / "cache").expanduser().resolve()
+    cache_gib = args.cache_gib
+    if cache_gib is None:
+        cache_gib = int(os.getenv("NAS_CACHE_GIB") or previous.get("NAS_CACHE_GIB", "64"))
     if cache_gib <= 0:
         raise ValueError("--cache-gib must be greater than zero.")
-    weights = args.clip_weights or previous.get("NAS_CLIP_WEIGHTS")
+    weights = args.clip_weights or os.getenv("NAS_CLIP_WEIGHTS") or previous.get("NAS_CLIP_WEIGHTS")
     if weights:
         weights = Path(weights).expanduser().resolve(strict=True)
         if not weights.is_file():
