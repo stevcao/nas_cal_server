@@ -44,7 +44,7 @@ docker compose logs -f worker
 
 Linux 主机需安装 NVIDIA 驱动和 NVIDIA Container Toolkit，Compose 需支持 `gpus`。在 `.env` 里设置 `NAS_MODEL_DIR` 与 `NAS_NVDEC=1`，用 `docker compose -f compose.yaml -f compose.gpu.yaml up -d --build` 启动。NVDEC 解码失败时会使用软件解码。
 
-需要 `vision-v1` 时，再设置 `NAS_BUILD_VISION=1`、`NAS_CLIP_WEIGHTS=/models/已下载的权重文件`。可用 `NAS_CLIP_MODEL` 指定相匹配的架构，默认为 ViT-B-32；`NAS_CLIP_LABELS` 接收逗号分隔的分类词汇。可继续设置 `NAS_YOLO_WEIGHTS` 启用目标检测，`NAS_FACE_DETECTOR` 和 `NAS_FACE_RECOGNIZER` 启用 YuNet/SFace 人脸检测、特征提取与同一文件内的候选人物分组，`NAS_OCR_LANGUAGES=eng+chi_sim` 启用 Tesseract OCR。模型文件需自行放入模型目录。人脸特征在 NAS 管理员侧保存，跨文件人员库和命名界面留待接入存储资产系统。
+需要 `vision-v1` 时，再设置 `NAS_BUILD_VISION=1`、`NAS_CLIP_WEIGHTS=/models/已下载的权重文件`。可用 `NAS_CLIP_MODEL` 指定相匹配的架构，默认为 ViT-B-32；`NAS_CLIP_LABELS` 接收逗号分隔的分类词汇。可继续设置 `NAS_YOLO_WEIGHTS` 启用目标检测，`NAS_FACE_DETECTOR` 和 `NAS_FACE_RECOGNIZER` 启用 YuNet/SFace 人脸检测和特征提取，`NAS_OCR_LANGUAGES=eng+chi_sim` 启用 Tesseract OCR。模型文件需自行放入模型目录。启用 NAS 的自动媒体分析后，空间所有者可通过存储 API 查看和命名跨文件人物候选。
 
 ## 回归验证
 
