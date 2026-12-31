@@ -274,7 +274,7 @@ def run_worker(args, state):
     if not config:
         raise ValueError("Run the installer before starting the worker.")
     python = environment_python(state)
-    if not args.background and Path(sys.executable) != python:
+    if not args.background and Path(sys.prefix).resolve() != (state / "venv").resolve():
         return subprocess.call([str(python), str(REPO / "worker_setup.py"), "run"] + (["--once"] if args.once else []))
     dirs = config.pop("tool_dirs")
     os.environ.update(config)

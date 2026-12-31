@@ -11,9 +11,25 @@
 
 视频抽帧结果按时间区间缓存，可跨任务和重启复用。每条结果绑定 NAS 文件版本、任务配置和修订号；模型权重的 SHA-256 会记录在视觉结果里。高光候选使用画面清晰度和运动评分。NAS 管理员可用 `compare` 比较两条任务结果，得到精确重复、图片近重复／语义分数或视频匹配时间段。
 
-## 启动
+## 一键安装 Worker
 
-先启动 [NAS 端计算接口](../nas_store_server/README.md#启动计算接口)。然后在计算节点配置：
+先启动 [NAS 端计算接口](../nas_store_server/README.md#启动计算接口)，准备台式机能访问的 NAS 地址和 Worker 令牌。将整个计算服务目录放在计算机的固定位置，安装程序会引用其中的 Worker 源码。
+
+- **Windows 10/11**：双击 `install-windows.cmd`。脚本检测 Python 和 FFmpeg，缺失时通过 WinGet 安装；首次输入 NAS 地址和令牌后，会创建隔离的 Python 环境并注册当前用户登录时启动的计划任务。装有 NVIDIA 驱动时会用短片实测 NVDEC。
+- **macOS**：双击 `install-macos.command`，或在终端运行 `./install-macos.command`。脚本通过 Homebrew 补齐缺失的工具，创建隔离环境并注册当前用户的 LaunchAgent。
+
+Windows 可以把缓存放在其他 SSD，例如：
+
+```powershell
+.\install-windows.cmd install --cache-dir "D:\NAS Compute Cache" --cache-gib 128
+.\install-windows.cmd status
+```
+
+两个平台的安装入口均支持 `start`、`stop`、`status`，以及 `run --once`（先停后台 Worker，再手动处理一个任务）。安装时加 `--no-service` 可仅配置环境，加 `--reset-token` 可更新保存的令牌。需要 OpenCLIP 时使用 `install --clip-weights "权重文件路径"`，脚本补装视觉依赖；Windows 有可用 NVDEC 时使用 CUDA 版 PyTorch。NVIDIA 驱动和模型文件需提前准备。
+
+日志和配置在 Windows 的 `%LOCALAPPDATA%\NASCompute`、macOS 的 `~/Library/Application Support/NASCompute`，后台日志文件为 `worker.log`。默认使用该目录下的缓存，上限 64 GiB。NAS 还没上线时可加 `--allow-offline` 完成安装。
+
+## Docker 或手动启动
 
 ```bash
 cp .env.example .env
