@@ -13,7 +13,7 @@
 
 ## 一键安装 Worker
 
-先启动 [NAS 端计算接口](../nas_store_server/README.md#启动计算接口)，准备台式机能访问的 NAS 地址和 Worker 令牌。将整个计算服务目录放在计算机的固定位置，安装程序会引用其中的 Worker 源码。
+先在 NAS 端[启用自动媒体分析](../nas_store_server/README.md#启用自动媒体分析)或[单独启动计算接口](../nas_store_server/README.md#单独启动计算接口)，准备台式机能访问的计算接口地址和 Worker 令牌。将整个计算服务目录放在计算机的固定位置，安装程序会引用其中的 Worker 源码。安装包内可直接查看 [快速安装说明](INSTALL.zh-CN.md)。
 
 - **Windows 10/11**：双击 `install-windows.cmd`。脚本检测 Python 和 FFmpeg，缺失时通过 WinGet 安装；首次输入 NAS 地址和令牌后，会创建隔离的 Python 环境并注册当前用户登录时启动的计划任务。装有 NVIDIA 驱动时会用短片实测 NVDEC。
 - **macOS**：双击 `install-macos.command`，或在终端运行 `./install-macos.command`。脚本通过 Homebrew 补齐缺失的工具，创建隔离环境并注册当前用户的 LaunchAgent。
